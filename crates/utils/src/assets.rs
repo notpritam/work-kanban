@@ -32,6 +32,10 @@ pub fn config_path() -> std::path::PathBuf {
     asset_dir().join("config.json")
 }
 
+pub fn flow_templates_path() -> std::path::PathBuf {
+    asset_dir().join("flow-templates.json")
+}
+
 pub fn profiles_path() -> std::path::PathBuf {
     asset_dir().join("profiles.json")
 }

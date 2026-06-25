@@ -182,6 +182,24 @@ export type MergeStatus = "open" | "merged" | "closed" | "unknown";
 
 export type PullRequestInfo = { number: bigint, url: string, status: MergeStatus, merged_at: string | null, merge_commit_sha: string | null, };
 
+export type GateKind = "auto" | "human_approval" | "command";
+
+export type Stage = { key: string, label: string, gate: GateKind, agent_role: string | null, };
+
+export type FlowTemplate = { key: string, version: number, stages: Array<Stage>, };
+
+export type FlowTemplatesConfig = { templates: Array<FlowTemplate>, };
+
+export type GateResultStatus = "blocked" | "approved" | "passed";
+
+export type GateResult = { status: GateResultStatus, evaluated_at: string, };
+
+export type TaskPipelineState = { task_id: string, flow_key: string, flow_version: number, current_stage_index: number, stages: Array<Stage>, gate_results: { [key in string]?: GateResult }, created_at: string, updated_at: string, };
+
+export type TransitionStatus = "advanced" | "blocked" | "complete";
+
+export type TransitionResult = { status: TransitionStatus, previous_stage: string, current_stage: string, };
+
 export type ApprovalInfo = { approval_id: string, tool_name: string, execution_process_id: string, is_question: boolean, created_at: string, timeout_at: string, };
 
 export type ApprovalStatus = { "status": "pending" } | { "status": "approved" } | { "status": "denied", reason?: string, } | { "status": "timed_out" };
@@ -261,6 +279,8 @@ export type UpdateMemberRoleResponse = { user_id: string, role: MemberRole, };
 export type RegisterRepoRequest = { path: string, display_name: string | null, };
 
 export type InitRepoRequest = { parent_path: string, folder_name: string, };
+
+export type AssignFlowRequest = { flow_key: string, version: number | null, };
 
 export type TagSearchParams = { search: string | null, };
 

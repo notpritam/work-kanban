@@ -6,7 +6,10 @@ use std::{
 use api_types::LoginStatus;
 use async_trait::async_trait;
 use client_info::ClientInfo;
-use db::DBService;
+use db::{
+    DBService,
+    models::pipeline::{FlowTemplateRegistry, FlowTemplatesConfig},
+};
 use deployment::{Deployment, DeploymentError, RelayHostsNotConfigured, RemoteClientNotConfigured};
 use executors::profile::ExecutorConfigs;
 use git::GitService;
@@ -35,7 +38,10 @@ use tokio::sync::{Notify, RwLock};
 use tokio_util::sync::CancellationToken;
 use trusted_key_auth::runtime::TrustedKeyAuthRuntime;
 use utils::{
-    assets::{config_path, credentials_path, server_signing_key_path, trusted_keys_path},
+    assets::{
+        config_path, credentials_path, flow_templates_path, server_signing_key_path,
+        trusted_keys_path,
+    },
     msg_store::MsgStore,
 };
 use uuid::Uuid;
@@ -53,6 +59,7 @@ pub struct LocalDeployment {
     config: Arc<RwLock<Config>>,
     user_id: String,
     db: DBService,
+    flow_templates: Arc<FlowTemplateRegistry>,
     workspace_manager: WorkspaceManager,
     analytics: Option<AnalyticsService>,
     container: LocalContainerService,
@@ -125,6 +132,7 @@ impl Deployment for LocalDeployment {
         }
 
         let config = Arc::new(RwLock::new(raw_config));
+        let flow_templates = Arc::new(load_flow_templates().await?);
         let user_id = generate_user_id();
         let analytics = AnalyticsConfig::new().map(AnalyticsService::new);
         let git = GitService::new();
@@ -267,6 +275,7 @@ impl Deployment for LocalDeployment {
             config,
             user_id,
             db,
+            flow_templates,
             workspace_manager,
             analytics,
             container,
@@ -308,6 +317,10 @@ impl Deployment for LocalDeployment {
 
     fn db(&self) -> &DBService {
         &self.db
+    }
+
+    fn flow_templates(&self) -> &FlowTemplateRegistry {
+        &self.flow_templates
     }
 
     fn analytics(&self) -> &Option<AnalyticsService> {
@@ -381,6 +394,33 @@ impl Deployment for LocalDeployment {
     fn trusted_key_auth(&self) -> &TrustedKeyAuthRuntime {
         &self.trusted_key_auth
     }
+}
+
+async fn load_flow_templates() -> Result<FlowTemplateRegistry, DeploymentError> {
+    let path = flow_templates_path();
+    if !path.exists() {
+        let default_config = FlowTemplatesConfig::default();
+        let content = serde_json::to_string_pretty(&default_config).map_err(|error| {
+            DeploymentError::Other(anyhow::anyhow!(
+                "Failed to serialize flow templates: {error}"
+            ))
+        })?;
+        tokio::fs::write(&path, content).await?;
+    }
+
+    let content = tokio::fs::read_to_string(&path).await?;
+    let config: FlowTemplatesConfig = serde_json::from_str(&content).map_err(|error| {
+        DeploymentError::Other(anyhow::anyhow!(
+            "Failed to parse flow templates at {}: {error}",
+            path.display()
+        ))
+    })?;
+    FlowTemplateRegistry::new(config).map_err(|error| {
+        DeploymentError::Other(anyhow::anyhow!(
+            "Invalid flow templates at {}: {error}",
+            path.display()
+        ))
+    })
 }
 
 impl LocalDeployment {

@@ -4,7 +4,10 @@ use anyhow::Error as AnyhowError;
 use async_trait::async_trait;
 use axum::response::sse::Event;
 use client_info::ClientInfo;
-use db::{DBService, models::workspace::WorkspaceError};
+use db::{
+    DBService,
+    models::{pipeline::FlowTemplateRegistry, workspace::WorkspaceError},
+};
 use executors::executors::ExecutorError;
 use futures::{StreamExt, TryStreamExt};
 use git::{GitService, GitServiceError};
@@ -85,6 +88,8 @@ pub trait Deployment: Clone + Send + Sync + 'static {
     fn config(&self) -> &Arc<RwLock<Config>>;
 
     fn db(&self) -> &DBService;
+
+    fn flow_templates(&self) -> &FlowTemplateRegistry;
 
     fn analytics(&self) -> &Option<AnalyticsService>;
 
