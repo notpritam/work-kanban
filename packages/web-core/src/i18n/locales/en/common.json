@@ -551,5 +551,28 @@
     "submitting": "Submitting answers...",
     "answeredCount": "Answered {{count}} question",
     "answeredCount_other": "Answered {{count}} questions"
+  },
+  "pipeline": {
+    "label": "Pipeline",
+    "stageProgress": "Stage {{current}} of {{total}}",
+    "complete": "Complete",
+    "noPipeline": "No flow assigned",
+    "assignFlow": "Assign flow",
+    "assigning": "Assigning...",
+    "approve": "Approve",
+    "approving": "Approving...",
+    "advance": "Advance",
+    "advancing": "Advancing...",
+    "runGate": "Run gate",
+    "blocked": "Gate is blocked — approval required before advancing.",
+    "loadError": "Failed to load pipeline",
+    "actionError": "Action failed. Please try again.",
+    "statusDone": "Done",
+    "statusCurrent": "Current",
+    "statusPending": "Pending",
+    "awaitingApproval": "Awaiting approval",
+    "gateAuto": "Auto",
+    "gateHumanApproval": "Human approval",
+    "gateCommand": "Command"
   }
 }

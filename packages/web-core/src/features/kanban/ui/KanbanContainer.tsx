@@ -69,6 +69,7 @@ import {
   DropdownMenuTrigger,
 } from '@vibe/ui/components/Dropdown';
 import { SearchableTagDropdownContainer } from '@/shared/components/SearchableTagDropdownContainer';
+import { TaskPipelineIndicator } from '@/shared/components/pipeline/TaskPipelineIndicator';
 import type { IssuePriority } from 'shared/remote-types';
 import { useIssueMultiSelect } from '@/shared/hooks/useIssueMultiSelect';
 import { useIssueSelectionStore } from '@/shared/stores/useIssueSelectionStore';
@@ -1093,6 +1094,7 @@ export function KanbanContainer() {
                                 ),
                               }}
                             />
+                            <TaskPipelineIndicator taskId={issue.id} />
                             {issueWorkspaces.length > 0 && (
                               <div className="mt-base flex flex-col gap-half">
                                 {issueWorkspaces.map((workspace) => (

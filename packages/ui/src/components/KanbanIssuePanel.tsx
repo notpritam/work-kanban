@@ -150,6 +150,7 @@ export interface KanbanIssuePanelProps {
   onDismissAttachmentError?: () => void;
 
   // Edit-mode section renderers
+  renderPipelineSection?: (issueId: string) => ReactNode;
   renderWorkspacesSection?: (issueId: string) => ReactNode;
   renderRelationshipsSection?: (issueId: string) => ReactNode;
   renderSubIssuesSection?: (issueId: string) => ReactNode;
@@ -190,6 +191,7 @@ export function KanbanIssuePanel({
   isUploading,
   attachmentError,
   onDismissAttachmentError,
+  renderPipelineSection,
   renderWorkspacesSection,
   renderRelationshipsSection,
   renderSubIssuesSection,
@@ -521,6 +523,11 @@ export function KanbanIssuePanel({
               />
             )}
           </div>
+        )}
+
+        {/* Pipeline Section (Edit mode only) */}
+        {!isCreateMode && issueId && renderPipelineSection && (
+          <div className="border-t">{renderPipelineSection(issueId)}</div>
         )}
 
         {/* Workspaces Section (Edit mode only) */}

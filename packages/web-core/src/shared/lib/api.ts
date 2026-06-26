@@ -100,6 +100,9 @@ import {
   OpenRemoteWorkspaceInEditorRequest,
   OpenRemoteEditorResponse,
   ProfileResponse,
+  TaskPipelineState,
+  TransitionResult,
+  AssignFlowRequest,
 } from 'shared/types';
 import type { Project as RemoteProject } from 'shared/remote-types';
 import type { WorkspaceWithSession } from '@/shared/types/attempt';
@@ -1697,5 +1700,58 @@ export const searchApi = {
       options
     );
     return handleApiResponse<SearchResult[]>(response);
+  },
+};
+
+// Task Pipeline API (gated pipeline state + gate transitions)
+export const pipelinesApi = {
+  /**
+   * Get the pipeline state for a task. Resolves to `null` when no flow has
+   * been assigned yet (the backend reports this as a 4xx), so callers can
+   * offer an "assign flow" affordance instead of surfacing an error.
+   */
+  get: async (taskId: string): Promise<TaskPipelineState | null> => {
+    const response = await makeRequest(`/api/tasks/${taskId}/pipeline`);
+    if (response.status === 400 || response.status === 404) {
+      return null;
+    }
+    return handleApiResponse<TaskPipelineState>(response);
+  },
+
+  /** Assign a flow template to a task. */
+  assign: async (
+    taskId: string,
+    data: AssignFlowRequest
+  ): Promise<TaskPipelineState> => {
+    const response = await makeRequest(`/api/tasks/${taskId}/pipeline/assign`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return handleApiResponse<TaskPipelineState>(response);
+  },
+
+  /** Attempt to advance the task past its current stage's gate. */
+  transition: async (taskId: string): Promise<TransitionResult> => {
+    const response = await makeRequest(
+      `/api/tasks/${taskId}/pipeline/transition`,
+      {
+        method: 'POST',
+      }
+    );
+    return handleApiResponse<TransitionResult>(response);
+  },
+
+  /** Approve a blocked human-approval gate by stage key. */
+  approveGate: async (
+    taskId: string,
+    stageKey: string
+  ): Promise<TaskPipelineState> => {
+    const response = await makeRequest(
+      `/api/tasks/${taskId}/pipeline/stages/${encodeURIComponent(stageKey)}/approve`,
+      {
+        method: 'POST',
+      }
+    );
+    return handleApiResponse<TaskPipelineState>(response);
   },
 };

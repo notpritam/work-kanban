@@ -16,6 +16,7 @@ import { useOrgContext } from '@/shared/hooks/useOrgContext';
 import { useProjectWorkspaceCreateDraft } from '@/shared/hooks/useProjectWorkspaceCreateDraft';
 import WYSIWYGEditor from '@/shared/components/WYSIWYGEditor';
 import { SearchableTagDropdownContainer } from '@/shared/components/SearchableTagDropdownContainer';
+import { TaskPipelinePanel } from '@/shared/components/pipeline/TaskPipelinePanel';
 import { IssueCommentsSectionContainer } from './IssueCommentsSectionContainer';
 import { IssueSubIssuesSectionContainer } from './IssueSubIssuesSectionContainer';
 import { IssueRelationshipsSectionContainer } from './IssueRelationshipsSectionContainer';
@@ -1095,6 +1096,9 @@ export function KanbanIssuePanelContainer({
       onDismissAttachmentError={clearUploadError}
       renderDescriptionEditor={(props) => (
         <WYSIWYGEditor {...props} localAttachments={localAttachments} />
+      )}
+      renderPipelineSection={(issueId) => (
+        <TaskPipelinePanel taskId={issueId} />
       )}
       renderWorkspacesSection={(issueId) => (
         <IssueWorkspacesSectionContainer issueId={issueId} />
