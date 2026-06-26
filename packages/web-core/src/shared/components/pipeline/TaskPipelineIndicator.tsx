@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircleIcon } from '@phosphor-icons/react';
 import { cn } from '@/shared/lib/utils';
 import { usePipeline } from '@/shared/hooks/usePipeline';
-import { derivePipeline, type StageStatus } from '@/shared/lib/pipeline';
+import {
+  derivePipeline,
+  stageLabelKey,
+  type StageStatus,
+} from '@/shared/lib/pipeline';
+import type { TaskPipelineState } from 'shared/types';
 
 const DOT_CLASS: Record<StageStatus, string> = {
   done: 'bg-success',
@@ -14,6 +19,13 @@ const DOT_CLASS: Record<StageStatus, string> = {
 
 interface TaskPipelineIndicatorProps {
   taskId: string;
+  /**
+   * Pre-fetched pipeline state (e.g. from a board list response). When
+   * provided, the indicator renders it directly instead of issuing its own
+   * request — avoiding one fetch per card. Pass `null` to mean "no flow
+   * assigned"; omit entirely to let the component fetch on its own.
+   */
+  pipeline?: TaskPipelineState | null;
 }
 
 /**
@@ -23,9 +35,14 @@ interface TaskPipelineIndicatorProps {
  */
 export const TaskPipelineIndicator = memo(function TaskPipelineIndicator({
   taskId,
+  pipeline: pipelineProp,
 }: TaskPipelineIndicatorProps) {
   const { t } = useTranslation('common');
-  const { data: pipeline } = usePipeline(taskId);
+  const hasProvidedPipeline = pipelineProp !== undefined;
+  const { data: fetchedPipeline } = usePipeline(taskId, {
+    enabled: !hasProvidedPipeline,
+  });
+  const pipeline = hasProvidedPipeline ? pipelineProp : fetchedPipeline;
 
   if (!pipeline) {
     return null;
@@ -40,7 +57,11 @@ export const TaskPipelineIndicator = memo(function TaskPipelineIndicator({
       });
   const stageLabel = derived.isComplete
     ? t('pipeline.complete')
-    : (derived.currentStage?.label ?? '');
+    : derived.currentStage
+      ? t(stageLabelKey(derived.currentStage.key), {
+          defaultValue: derived.currentStage.label,
+        })
+      : '';
 
   return (
     <div

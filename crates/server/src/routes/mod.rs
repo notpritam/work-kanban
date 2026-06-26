@@ -30,6 +30,7 @@ pub mod search;
 pub mod sessions;
 pub mod ssh_session;
 pub mod tags;
+pub mod tasks;
 pub mod terminal;
 pub mod webrtc;
 pub mod workspaces;
@@ -45,6 +46,7 @@ pub fn router(deployment: DeploymentImpl) -> IntoMakeService<Router> {
         .merge(oauth::router())
         .merge(organizations::router())
         .merge(pipelines::router())
+        .merge(tasks::router())
         .merge(filesystem::router())
         .merge(repo::router())
         .merge(events::router(&deployment))

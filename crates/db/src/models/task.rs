@@ -55,4 +55,31 @@ impl Task {
         .fetch_optional(pool)
         .await
     }
+
+    /// Insert a new task and return the freshly created row.
+    ///
+    /// Uses a runtime (non-macro) query so it does not depend on the SQLx
+    /// offline cache; the row is then re-read through [`Task::find_by_id`].
+    pub async fn create(
+        pool: &SqlitePool,
+        project_id: Uuid,
+        title: &str,
+        description: Option<&str>,
+    ) -> Result<Self, sqlx::Error> {
+        let id = Uuid::new_v4();
+        sqlx::query(
+            r#"INSERT INTO tasks (id, project_id, title, description)
+               VALUES (?, ?, ?, ?)"#,
+        )
+        .bind(id)
+        .bind(project_id)
+        .bind(title)
+        .bind(description)
+        .execute(pool)
+        .await?;
+
+        Self::find_by_id(pool, id)
+            .await?
+            .ok_or(sqlx::Error::RowNotFound)
+    }
 }

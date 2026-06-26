@@ -91,7 +91,7 @@ async fn load_pipeline(
     TaskPipelineState::find_by_task_id(&deployment.db().pool, task_id)
         .await
         .map_err(pipeline_error)?
-        .ok_or_else(|| ApiError::BadRequest("Task pipeline not found".to_string()))
+        .ok_or_else(|| ApiError::NotFound("Task pipeline not found".to_string()))
 }
 
 fn pipeline_error(error: PipelineError) -> ApiError {

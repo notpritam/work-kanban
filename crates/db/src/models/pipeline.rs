@@ -116,6 +116,15 @@ impl FlowTemplateRegistry {
                 .map(|(_, template)| template),
         }
     }
+
+    /// Snapshot every registered template as a [`FlowTemplatesConfig`], sorted
+    /// deterministically by `(key, version)`. Used by the local board to render
+    /// the canonical stage columns even before any task has a flow assigned.
+    pub fn to_config(&self) -> FlowTemplatesConfig {
+        let mut templates: Vec<FlowTemplate> = self.templates.values().cloned().collect();
+        templates.sort_by(|a, b| a.key.cmp(&b.key).then(a.version.cmp(&b.version)));
+        FlowTemplatesConfig { templates }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

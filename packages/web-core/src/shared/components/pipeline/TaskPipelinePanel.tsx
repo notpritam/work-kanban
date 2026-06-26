@@ -21,6 +21,7 @@ import {
 import {
   derivePipeline,
   gateKindLabelKey,
+  stageLabelKey,
   stageStatusLabelKey,
   type DerivedStage,
   type StageStatus,
@@ -39,13 +40,6 @@ const STATUS_ICON_CLASS: Record<StageStatus, string> = {
   awaiting_approval: 'text-warning',
   pending: 'text-muted-foreground',
 };
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  return fallback;
-}
 
 interface StageRowProps {
   derivedStage: DerivedStage;
@@ -76,7 +70,7 @@ const StageRow = memo(function StageRow({ derivedStage }: StageRowProps) {
             isCurrent && 'font-medium'
           )}
         >
-          {stage.label}
+          {t(stageLabelKey(stage.key), { defaultValue: stage.label })}
         </span>
         <span className="text-xs text-low">
           {t(stageStatusLabelKey(status))}
@@ -159,9 +153,7 @@ export const TaskPipelinePanel = memo(function TaskPipelinePanel({
           </Button>
         </div>
         {assignFlow.error != null && (
-          <p className="text-error text-xs">
-            {errorMessage(assignFlow.error, t('pipeline.actionError'))}
-          </p>
+          <p className="text-error text-xs">{t('pipeline.actionError')}</p>
         )}
       </div>
     );
@@ -248,9 +240,7 @@ export const TaskPipelinePanel = memo(function TaskPipelinePanel({
 
       {notice != null && <p className="text-warning text-xs">{notice}</p>}
       {actionError != null && (
-        <p className="text-error text-xs">
-          {errorMessage(actionError, t('pipeline.actionError'))}
-        </p>
+        <p className="text-error text-xs">{t('pipeline.actionError')}</p>
       )}
     </div>
   );

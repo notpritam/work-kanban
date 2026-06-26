@@ -103,6 +103,10 @@ import {
   TaskPipelineState,
   TransitionResult,
   AssignFlowRequest,
+  Task,
+  TaskWithPipeline,
+  CreateTaskRequest,
+  FlowTemplatesConfig,
 } from 'shared/types';
 import type { Project as RemoteProject } from 'shared/remote-types';
 import type { WorkspaceWithSession } from '@/shared/types/attempt';
@@ -1707,12 +1711,13 @@ export const searchApi = {
 export const pipelinesApi = {
   /**
    * Get the pipeline state for a task. Resolves to `null` when no flow has
-   * been assigned yet (the backend reports this as a 4xx), so callers can
-   * offer an "assign flow" affordance instead of surfacing an error.
+   * been assigned yet (the backend reports this as a 404), so callers can
+   * offer an "assign flow" affordance instead of surfacing an error. Any
+   * other non-OK status is surfaced as a real error.
    */
   get: async (taskId: string): Promise<TaskPipelineState | null> => {
     const response = await makeRequest(`/api/tasks/${taskId}/pipeline`);
-    if (response.status === 400 || response.status === 404) {
+    if (response.status === 404) {
       return null;
     }
     return handleApiResponse<TaskPipelineState>(response);
@@ -1753,5 +1758,32 @@ export const pipelinesApi = {
       }
     );
     return handleApiResponse<TaskPipelineState>(response);
+  },
+};
+
+// Local task board API (SQLite-backed, reachable without sign-in)
+export const tasksApi = {
+  /** List local tasks, each paired with its pipeline state (if assigned). */
+  list: async (): Promise<TaskWithPipeline[]> => {
+    const response = await makeRequest('/api/tasks');
+    return handleApiResponse<TaskWithPipeline[]>(response);
+  },
+
+  /** Create a local task under the implicit "Local" project. */
+  create: async (data: CreateTaskRequest): Promise<Task> => {
+    const response = await makeRequest('/api/tasks', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return handleApiResponse<Task>(response);
+  },
+};
+
+// Flow templates API (configured pipeline definitions)
+export const flowsApi = {
+  /** List the configured flow templates (used to render board columns). */
+  list: async (): Promise<FlowTemplatesConfig> => {
+    const response = await makeRequest('/api/flows');
+    return handleApiResponse<FlowTemplatesConfig>(response);
   },
 };

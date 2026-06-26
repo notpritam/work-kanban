@@ -201,7 +201,8 @@
     "cancel": "Cancel",
     "saveChanges": "Save Changes",
     "copied": "Copied",
-    "collapse": "Collapse"
+    "collapse": "Collapse",
+    "close": "Close"
   },
   "comments": {
     "addReviewComment": "Add Review Comment",
@@ -573,6 +574,33 @@
     "awaitingApproval": "Awaiting approval",
     "gateAuto": "Auto",
     "gateHumanApproval": "Human approval",
-    "gateCommand": "Command"
+    "gateCommand": "Command",
+    "stages": {
+      "intake": "Intake",
+      "brainstorm": "Brainstorm",
+      "plan": "Plan",
+      "plan_review": "Plan Review",
+      "implement": "Implement",
+      "test": "Test",
+      "code_review": "Code Review",
+      "ready_to_merge": "Ready to Merge"
+    }
+  },
+  "board": {
+    "title": "Dev 10x Board",
+    "subtitle": "Local pipeline board — no sign-in required",
+    "backToWorkspaces": "Workspaces",
+    "newTask": "New task",
+    "newTaskPlaceholder": "Task title",
+    "create": "Create",
+    "createError": "Could not create the task. Please try again.",
+    "loadError": "Could not load the board. Please try again.",
+    "emptyHint": "No tasks yet. Create one to start its pipeline.",
+    "columnEmpty": "No tasks",
+    "detailTitle": "Task details",
+    "columns": {
+      "unassigned": "Unassigned",
+      "complete": "Complete"
+    }
   }
 }

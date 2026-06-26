@@ -95,6 +95,16 @@ export function gateKindLabelKey(gate: GateKind): string {
   }
 }
 
+/**
+ * i18n key (under the `common` namespace) for a pipeline stage's display
+ * label, looked up by the backend stage key. Render with a `defaultValue` of
+ * the backend-provided `stage.label` so unknown/custom stages still show a
+ * sensible label.
+ */
+export function stageLabelKey(stageKey: string): string {
+  return `pipeline.stages.${stageKey}`;
+}
+
 /** i18n key (under the `common` namespace) for a stage's status label. */
 export function stageStatusLabelKey(status: StageStatus): string {
   switch (status) {

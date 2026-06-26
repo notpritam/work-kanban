@@ -9,7 +9,6 @@ import { DEFAULT_FLOW_KEY } from '@/shared/lib/pipeline';
 import type { TaskPipelineState, TransitionResult } from 'shared/types';
 
 export const pipelineKeys = {
-  all: ['pipeline'] as const,
   byTask: (taskId: string | undefined) => ['pipeline', taskId] as const,
 };
 

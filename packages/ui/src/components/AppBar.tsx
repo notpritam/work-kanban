@@ -51,6 +51,8 @@ interface AppBarProps {
   onCreateProject: () => void;
   onExportClick?: () => void;
   onWorkspacesClick: () => void;
+  onBoardClick?: () => void;
+  isBoardActive?: boolean;
   onHostClick?: (hostId: string, status: AppBarHostStatus) => void;
   showWorkspacesButton?: boolean;
   onProjectClick: (projectId: string) => void;
@@ -203,6 +205,8 @@ export function AppBar({
   onCreateProject,
   onExportClick,
   onWorkspacesClick,
+  onBoardClick,
+  isBoardActive = false,
   onHostClick,
   showWorkspacesButton = true,
   onProjectClick,
@@ -230,19 +234,32 @@ export function AppBar({
   const sections: AppBarSection[] = [];
 
   if (showWorkspacesButton) {
+    const localItems: AppBarSectionItem[] = [
+      {
+        key: 'local-workspaces',
+        kind: 'icon-button',
+        label: 'Local workspaces',
+        icon: LayoutIcon,
+        isActive: isWorkspacesActive,
+        onClick: onWorkspacesClick,
+      },
+    ];
+
+    if (onBoardClick) {
+      localItems.push({
+        key: 'local-board',
+        kind: 'icon-button',
+        label: t('board.title'),
+        icon: KanbanIcon,
+        isActive: isBoardActive,
+        onClick: onBoardClick,
+      });
+    }
+
     sections.push({
       key: 'local',
       label: 'Local',
-      items: [
-        {
-          key: 'local-workspaces',
-          kind: 'icon-button',
-          label: 'Local workspaces',
-          icon: LayoutIcon,
-          isActive: isWorkspacesActive,
-          onClick: onWorkspacesClick,
-        },
-      ],
+      items: localItems,
     });
   }
 

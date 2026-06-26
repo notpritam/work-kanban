@@ -13,6 +13,8 @@ fn generate_types_content() -> String {
     let decls: Vec<String> = vec![
         db::models::repo::Repo::decl(),
         db::models::project::Project::decl(),
+        db::models::task::Task::decl(),
+        db::models::task::TaskStatus::decl(),
         db::models::repo::UpdateRepo::decl(),
         db::models::repo::SearchResult::decl(),
         db::models::repo::SearchMatchType::decl(),
@@ -101,6 +103,8 @@ fn generate_types_content() -> String {
         server::routes::repo::RegisterRepoRequest::decl(),
         server::routes::repo::InitRepoRequest::decl(),
         server::routes::pipelines::AssignFlowRequest::decl(),
+        server::routes::tasks::CreateTaskRequest::decl(),
+        server::routes::tasks::TaskWithPipeline::decl(),
         server::routes::tags::TagSearchParams::decl(),
         server::routes::oauth::TokenResponse::decl(),
         server::routes::config::UserSystemInfo::decl(),

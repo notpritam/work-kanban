@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import { Outlet, useNavigate, useParams } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { siDiscord, siGithub } from 'simple-icons';
 import {
   XIcon,
@@ -57,6 +58,7 @@ import { useRemoteCloudHostsAppBarModel } from '@/shared/hooks/useRemoteCloudHos
 import { CloudShutdownExportBanner } from '@/shared/components/CloudShutdownExportBanner';
 
 export function SharedAppLayout() {
+  const { t } = useTranslation('common');
   const appNavigation = useAppNavigation();
   const currentDestination = useCurrentAppDestination();
   const isMobile = useIsMobile();
@@ -199,6 +201,10 @@ export function SharedAppLayout() {
     void navigate({ to: '/workspaces' });
   }, [navigate]);
 
+  const handleBoardClick = useCallback(() => {
+    void navigate({ to: '/board' });
+  }, [navigate]);
+
   const handleExportClick = useCallback(() => {
     appNavigation.goToExport();
   }, [appNavigation]);
@@ -337,6 +343,7 @@ export function SharedAppLayout() {
               onCreateProject={handleCreateProject}
               onExportClick={handleExportClick}
               onWorkspacesClick={handleWorkspacesClick}
+              onBoardClick={handleBoardClick}
               onHostClick={handleHostClick}
               onPairHostClick={handlePairHostClick}
               onProjectClick={handleProjectClick}
@@ -451,6 +458,19 @@ export function SharedAppLayout() {
             >
               <LayoutIcon className="h-4 w-4" />
               Workspaces
+            </button>
+
+            {/* Board link */}
+            <button
+              type="button"
+              onClick={() => {
+                void navigate({ to: '/board' });
+                setIsDrawerOpen(false);
+              }}
+              className="flex items-center gap-2 px-4 py-3 text-sm text-normal hover:bg-secondary cursor-pointer"
+            >
+              <KanbanIcon className="h-4 w-4" />
+              {t('board.title')}
             </button>
 
             {/* Divider */}
